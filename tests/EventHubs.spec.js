@@ -12,7 +12,7 @@ let tempEmail = ""
 //Add a calculation to check the final price of tickets when ticket count is dynamic
 
 
-
+https://github.com/SaktiNash23/PlaywrightAutomation-EventHubs.git
 test("EventHubs Booking Flow", async ({page})=>
 {
     await page.goto("https://eventhub.rahulshettyacademy.com/login")
@@ -53,6 +53,8 @@ test("EventHubs Booking Flow", async ({page})=>
 
 test.only("EventHubs Membership Registration", async ({page})=>
 {
+    test.setTimeout(50 * 1000)
+
     //NOTE:
     //For now, need to manually check the Cloudflare verification
     //Find a way to either bypass the Cloudflare verification OR tick the checkbox to verify the user is not a bot
@@ -61,14 +63,17 @@ test.only("EventHubs Membership Registration", async ({page})=>
 
      // 1. Script hits the Cloudflare wall and pauses execution
     console.log('Waiting for manual CAPTCHA verification...');
-    await page.pause(); 
+    //await page.pause(); 
 
     await page.locator("div.mn-topnav-icon").first().click()//Click on the hamburger menu
     await page.locator("text='Account'").click()
+    //await page.pause()
     await page.locator("#link_loginform").click()
     await page.locator("#user_number").fill(instAddrEmail)
     await page.locator("#user_password").fill(instAddrPassword)
-    await page.locator("text='Login'").click()
+    //await page.pause()
+    await page.locator("a[href='javascript:checkLogin();']").click()
+    //await page.pause()
     await page.locator("#area-confirm-dialog-button-ok").click()
 
     await page.locator("#link_addMailAddrByOnetime").click()
@@ -84,3 +89,5 @@ test.only("EventHubs Membership Registration", async ({page})=>
     await expect(page.locator("#user-email-display")).toContainText(tempEmail)//If registration successful, the email should be displayed in the top right corner of the page
 
 });
+
+//<a href="javascript:checkLogin();" class="force_center btn mn-btn">Log in</a>

@@ -19,5 +19,8 @@ export default defineConfig({
     reporter: 'html', //Generates HTML report for the test execution
     trace: 'retain-on-failure', //Generates trace logs. "on" generates trace logs regardless of Pass or Fail. "retain-on-failure" generates trace logs only on test Fail
     screenshot: 'on', //Captures screenshot for every step
+    //actionTimeout: 50 * 1000,
+    //navigationTimeout: 15 * 1000,
+
   },
 });
