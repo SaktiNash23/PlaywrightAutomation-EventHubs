@@ -8,39 +8,40 @@ let tempEmail = ""
 
 //TODO:
 //Add API network request calling to automatically login and book (this can be a separate test case)
-//Dynamically add more tickets based on how many ticket are set in variable
+//Dynamically add more tickets based on how many ticket are set in a variable
 //Add a calculation to check the final price of tickets when ticket count is dynamic
 
 
 https://github.com/SaktiNash23/PlaywrightAutomation-EventHubs.git
-test("EventHubs Booking Flow", async ({page})=>
+
+
+test("[POSITIVE TC] - EventHubs Booking Flow", async ({page})=>
 {
     await page.goto("https://eventhub.rahulshettyacademy.com/login")
     await expect(page.locator("div h2").last()).toContainText("The #1 QA Practice Hubfor Automation Engineers", {timeout: 10 * 1000});
-
     //Login
     await page.locator("#email").fill("sativel@hotmail.com")
     await page.locator("#password").fill("Newpassword1!")
     await page.locator("#login-btn").click()
     await expect(page.locator("div h1")).toContainText("Discover & Book", {timeout: 10 * 1000});
 
-    await page.locator("a[href='/events/285']").last().click()//Click "Book Now" button for the first event
-    await expect(page.locator("div h1")).toContainText("Dilli Diwali Mela", {timeout: 10 * 1000});
+    await page.locator("#book-now-btn").last().click()//Click "Book Now" button for the last event
+    await expect(page.locator("div h1")).toContainText("World Tech Summit", {timeout: 10 * 1000});
 
     //Validate event details
-    await expect(page.locator("div p.text-sm").nth(0)).toContainText("Wednesday, 21 October")//Date
-    await expect(page.locator("div p.text-sm").nth(1)).toContainText("01:00 am")//Time
-    await expect(page.locator("div p.text-sm").nth(2)).toContainText("Pragati Maidan Exhibition Grounds")//Venue
-    await expect(page.locator("div p.text-sm").nth(3)).toContainText("Delhi")//Venue
-    await expect(page.locator("div p.text-sm").nth(4)).toContainText("/ 10000 seats")//Available Seats
-    await expect(page.locator("div p.text-sm").nth(5)).toContainText("$300")//Price Per Ticket
+    await expect(page.locator("div p.text-sm").nth(0)).toContainText("Saturday, 18 April")//Date
+    await expect(page.locator("div p.text-sm").nth(1)).toContainText("05:00 pm")//Time
+    await expect(page.locator("div p.text-sm").nth(2)).toContainText("Hyderabad, Hitech city")//Venue
+    await expect(page.locator("div p.text-sm").nth(3)).toContainText("Hyderabad")//Venue
+    await expect(page.locator("div p.text-sm").nth(4)).toContainText("/ 500 seats")//Available Seats
+    await expect(page.locator("div p.text-sm").nth(5)).toContainText("$1,500")//Price Per Ticket
     
     //Select number of tickets and confirm booking
     await page.getByRole('button', { name: '+' }).click() //Increase ticket count to 2
     await page.locator("#customerName").fill("Sativel Nathan")
     await page.locator("#customer-email").fill("sativel@hotmail.com")
     await page.locator("#phone").fill("+1234567890")
-    await expect(page.locator(".text-indigo-700").last()).toContainText("$600")
+    await expect(page.locator(".text-indigo-700").last()).toContainText("$3,000")
     await page.locator("#confirm-booking").click()
 
     //Verify booking success message
@@ -51,7 +52,7 @@ test("EventHubs Booking Flow", async ({page})=>
 
 });
 
-test.only("EventHubs Membership Registration", async ({page})=>
+test("[POSITIVE TC] - EventHubs Membership Registration", async ({page})=>
 {
     test.setTimeout(50 * 1000)
 
@@ -90,4 +91,56 @@ test.only("EventHubs Membership Registration", async ({page})=>
 
 });
 
-//<a href="javascript:checkLogin();" class="force_center btn mn-btn">Log in</a>
+test("[NEGATIVE TC] - EventHubs Login - Invalid Email & Password", async ({page})=>
+{
+    await page.goto("https://eventhub.rahulshettyacademy.com/login")
+    await expect(page.locator("div h2").last()).toContainText("The #1 QA Practice Hubfor Automation Engineers", {timeout: 10 * 1000});
+
+    await page.locator("#email").fill("hydeneo@hotmail.com")
+    await page.locator("#password").fill("Newpassword1!")
+    await page.locator("#login-btn").click()
+    await expect(page.locator(".text-sm.font-medium.flex-1.leading-snug")).toContainText("Invalid email or password", {timeout: 10 * 1000});
+
+    await page.locator("button[aria-label='Dismiss']").click()//Dismiss the error message
+
+    await page.locator("#email").fill("")
+    await page.locator("#password").fill("Newpassword1!")
+    await page.locator("#login-btn").click()
+    await expect(page.locator("p.mt-1.text-xs.text-red-600")).toContainText("Enter a valid email");
+
+});
+
+test("[NEGATIVE TC] - EventHubs Booking Flow - Mandatory validation for Email, Name, Phone Number", async ({page})=>
+{
+    await page.goto("https://eventhub.rahulshettyacademy.com/login")
+    await expect(page.locator("div h2").last()).toContainText("The #1 QA Practice Hubfor Automation Engineers", {timeout: 10 * 1000});
+    await page.locator("#email").fill("sativel@hotmail.com")
+    await page.locator("#password").fill("Newpassword1!")
+    await page.locator("#login-btn").click()
+    await expect(page.locator("div h1")).toContainText("Discover & Book", {timeout: 10 * 1000});
+
+    await page.locator("#book-now-btn").last().click()
+    await expect(page.getByText("World Tech Summit")).toBeVisible({timeout: 10 * 1000});
+    
+    //Empty Name
+    await page.locator("#customerName").fill("")
+    await page.locator("#customer-email").fill("sativel@hotmail.com")
+    await page.locator("#phone").fill("12345678901")
+    await page.locator("#confirm-booking").click()
+    await expect(page.locator("p.text-xs.text-red-600")).toContainText("Name must be at least 2 chars", {timeout: 10 * 1000});
+
+    //Empty Email
+    await page.locator("#customerName").fill("Sativel Nathan")
+    await page.locator("#customer-email").fill("")
+    await page.locator("#phone").fill("12345678901")
+    await page.locator("#confirm-booking").click()
+    await expect(page.locator("p.text-xs.text-red-600")).toContainText("Enter a valid email", {timeout: 10 * 1000});
+
+    //Empty Phone Number
+    await page.locator("#customerName").fill("Sativel Nathan")
+    await page.locator("#customer-email").fill("sativel@hotmail.com")
+    await page.locator("#phone").fill("")
+    await page.locator("#confirm-booking").click()
+    await expect(page.locator("p.text-xs.text-red-600")).toContainText("Enter a valid 10-digit phone", {timeout: 10 * 1000});
+    
+});
