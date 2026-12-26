@@ -1,47 +1,90 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect, request } = require('@playwright/test');
 
 //InstAddr
 const instAddrEmail = "sativelPlaywright"
 const instAddrPassword = "Newpassword1"
+const email = "sativel@hotmail.com"
 const password = "Newpassword1!"
-let tempEmail = ""
+const ticketCount_global = 4
+
+//API Network Request Related Variables
+const loginPayload = {email: email, password: password} //JSON payload for login API request
+let loginToken_global = "" //We need this global variable, or else the token will be stuck in the scope of the beforeAll() function only.
+
+
+//Event Details
+const eventName = "World Tech Summit"
+const eventDate = "Saturday, 18 April"
+const eventTime = "05:00 pm"
+const eventVenue = "Hyderabad, Hitech city"
+const eventCity = "Hyderabad"
+const eventAvailableSeats = "500"
+const eventPricePerTicket = 1500
 
 //TODO:
-//Add API network request calling to automatically login and book (this can be a separate test case)
-//Dynamically add more tickets based on how many ticket are set in a variable
-//Add a calculation to check the final price of tickets when ticket count is dynamic
-
+//POSITIVE TC - Booking the last ticket in an event
+//NEGATIVE TC - Booking an event that is Sold Out
+//POSITIVE TC - Creating a new event successfully 
 
 https://github.com/SaktiNash23/PlaywrightAutomation-EventHubs.git
 
 
+test.beforeAll(async ()=>
+{
+    //Steps to retrieve login token
+    //1. Create a request context
+    //2. Send a POST request to the login API endpoint
+    //3. Retrieve the response body in JSON format
+    //4. Extract the token from the response body and store it in a global variable
+
+    const apiContext = await request.newContext()
+    const loginResponse = await apiContext.post("https://api.eventhub.rahulshettyacademy.com/api/auth/login", {data: loginPayload})
+    expect(loginResponse.ok()).toBeTruthy()//Check if the login API request was successful
+    const loginResponseResponseBody = await loginResponse.json()
+    const loginToken = await loginResponseResponseBody.token
+    loginToken_global = loginToken
+    
+});
+
+
 test("[POSITIVE TC] - EventHubs Booking Flow", async ({page})=>
 {
-    await page.goto("https://eventhub.rahulshettyacademy.com/login")
-    await expect(page.locator("div h2").last()).toContainText("The #1 QA Practice Hubfor Automation Engineers", {timeout: 10 * 1000});
-    //Login
-    await page.locator("#email").fill("sativel@hotmail.com")
-    await page.locator("#password").fill("Newpassword1!")
-    await page.locator("#login-btn").click()
-    await expect(page.locator("div h1")).toContainText("Discover & Book", {timeout: 10 * 1000});
+    await page.addInitScript(value => 
+    {
+        window.localStorage.setItem('eventhub_token', value)//Set the login token in browser's local storage (via Key Value pair)
 
+    }, loginToken_global);
+
+    await page.goto("https://eventhub.rahulshettyacademy.com/")
+    await expect(page.locator("div h1")).toContainText("Discover & Book", {timeout: 10 * 1000});
     await page.locator("#book-now-btn").last().click()//Click "Book Now" button for the last event
     await expect(page.locator("div h1")).toContainText("World Tech Summit", {timeout: 10 * 1000});
 
     //Validate event details
-    await expect(page.locator("div p.text-sm").nth(0)).toContainText("Saturday, 18 April")//Date
-    await expect(page.locator("div p.text-sm").nth(1)).toContainText("05:00 pm")//Time
-    await expect(page.locator("div p.text-sm").nth(2)).toContainText("Hyderabad, Hitech city")//Venue
-    await expect(page.locator("div p.text-sm").nth(3)).toContainText("Hyderabad")//Venue
-    await expect(page.locator("div p.text-sm").nth(4)).toContainText("/ 500 seats")//Available Seats
-    await expect(page.locator("div p.text-sm").nth(5)).toContainText("$1,500")//Price Per Ticket
-    
+    await expect(page.locator("div p.text-sm").nth(0)).toContainText(eventDate)//Date
+    await expect(page.locator("div p.text-sm").nth(1)).toContainText(eventTime)//Time
+    await expect(page.locator("div p.text-sm").nth(2)).toContainText(eventVenue)//Venue
+    await expect(page.locator("div p.text-sm").nth(3)).toContainText(eventCity)//City
+    await expect(page.locator("div p.text-sm").nth(4)).toContainText("/ " + eventAvailableSeats + " seats")//Available Seats
+    await expect(page.locator("div p.text-sm").nth(5)).toContainText("$" + eventPricePerTicket.toLocaleString())//Price Per Ticket
+
     //Select number of tickets and confirm booking
-    await page.getByRole('button', { name: '+' }).click() //Increase ticket count to 2
+    let ticketCount = 1
+    while(ticketCount < ticketCount_global)
+    {
+        await page.getByRole('button', { name: '+' }).click()
+        ticketCount++
+    }
+    console.log("Number of tickets selected: " + ticketCount)
+
+    //Calculate total price based on number of tickets selected
+    const totalPrice = ticketCount * eventPricePerTicket
+    const totalPriceString = "$" + totalPrice.toLocaleString()
+
     await page.locator("#customerName").fill("Sativel Nathan")
     await page.locator("#customer-email").fill("sativel@hotmail.com")
     await page.locator("#phone").fill("+1234567890")
-    await expect(page.locator(".text-indigo-700").last()).toContainText("$3,000")
+    await expect(page.locator(".text-indigo-700").last()).toContainText(totalPriceString)
     await page.locator("#confirm-booking").click()
 
     //Verify booking success message
@@ -52,33 +95,26 @@ test("[POSITIVE TC] - EventHubs Booking Flow", async ({page})=>
 
 });
 
-test("[POSITIVE TC] - EventHubs Membership Registration", async ({page})=>
+test.only("[POSITIVE TC] - EventHubs Membership Registration", async ({page})=>
 {
     test.setTimeout(50 * 1000)
-
-    //NOTE:
-    //For now, need to manually check the Cloudflare verification
-    //Find a way to either bypass the Cloudflare verification OR tick the checkbox to verify the user is not a bot
 
     await page.goto("https://m.kuku.lu/en.php")//InstAddr dummy mailbox
 
      // 1. Script hits the Cloudflare wall and pauses execution
     console.log('Waiting for manual CAPTCHA verification...');
-    //await page.pause(); 
+    await page.pause();
 
     await page.locator("div.mn-topnav-icon").first().click()//Click on the hamburger menu
     await page.locator("text='Account'").click()
-    //await page.pause()
     await page.locator("#link_loginform").click()
     await page.locator("#user_number").fill(instAddrEmail)
     await page.locator("#user_password").fill(instAddrPassword)
-    //await page.pause()
     await page.locator("a[href='javascript:checkLogin();']").click()
-    //await page.pause()
     await page.locator("#area-confirm-dialog-button-ok").click()
 
     await page.locator("#link_addMailAddrByOnetime").click()
-    tempEmail = await page.locator("div.noticebox u b").first().textContent()
+    const tempEmail = await page.locator("div.noticebox u b").first().textContent()
     console.log("Temp Email: " + tempEmail)
 
     await page.goto("https://eventhub.rahulshettyacademy.com/login")
