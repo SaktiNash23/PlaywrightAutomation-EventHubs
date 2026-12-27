@@ -70,9 +70,9 @@ test("[POSITIVE TC] - EventHubs Booking Flow", async ({page})=>
     }, loginToken_global);
 
     await page.goto("https://eventhub.rahulshettyacademy.com/")
-    await expect(page.locator("div h1")).toContainText("Discover & Book", {timeout: 10 * 1000});
+    await expect(page.locator("div h1")).toContainText("Discover & Book");
     await page.locator("#book-now-btn").last().click()//Click "Book Now" button for the last event
-    await expect(page.locator("div h1")).toContainText("World Tech Summit", {timeout: 10 * 1000});
+    await expect(page.locator("div h1")).toContainText("World Tech Summit");
 
     //Validate event details
     await expect(page.locator("div p.text-sm").nth(0)).toContainText(bookingEventDate)//Date
@@ -102,10 +102,10 @@ test("[POSITIVE TC] - EventHubs Booking Flow", async ({page})=>
     await page.locator("#confirm-booking").click()
 
     //Verify booking success message
-    await expect(page.locator("div h3").first()).toContainText("Booking Confirmed!", {timeout: 10 * 1000});
+    await expect(page.locator("div h3").first()).toContainText("Booking Confirmed!");
     const bookingReference = await page.locator(".booking-ref").textContent();
     console.log("Booking Reference: " + bookingReference);
-    await expect(page.locator(".booking-ref")).toContainText(bookingReference, {timeout: 10 * 1000});
+    await expect(page.locator(".booking-ref")).toContainText(bookingReference);
 
 });
 
@@ -180,12 +180,12 @@ test("[NEGATIVE TC] - EventHubs Login - Invalid Email & Password", async ({page}
     test.setTimeout(10 * 1000)
     
     await page.goto("https://eventhub.rahulshettyacademy.com/login")
-    await expect(page.locator("div h2").last()).toContainText("The #1 QA Practice Hubfor Automation Engineers", {timeout: 10 * 1000});
+    await expect(page.locator("div h2").last()).toContainText("The #1 QA Practice Hubfor Automation Engineers");
 
     await page.locator("#email").fill("hydeneo@hotmail.com")
     await page.locator("#password").fill("Newpassword1!")
     await page.locator("#login-btn").click()
-    await expect(page.locator(".text-sm.font-medium.flex-1.leading-snug")).toContainText("Invalid email or password", {timeout: 10 * 1000});
+    await expect(page.locator(".text-sm.font-medium.flex-1.leading-snug")).toContainText("Invalid email or password");
 
     await page.locator("button[aria-label='Dismiss']").click()//Dismiss the error message
 
@@ -201,34 +201,34 @@ test("[NEGATIVE TC] - EventHubs Booking Flow - Mandatory validation for Email, N
     test.setTimeout(15 * 1000)
 
     await page.goto("https://eventhub.rahulshettyacademy.com/login")
-    await expect(page.locator("div h2").last()).toContainText("The #1 QA Practice Hubfor Automation Engineers", {timeout: 10 * 1000});
+    await expect(page.locator("div h2").last()).toContainText("The #1 QA Practice Hubfor Automation Engineers");
     await page.locator("#email").fill("sativel@hotmail.com")
     await page.locator("#password").fill("Newpassword1!")
     await page.locator("#login-btn").click()
-    await expect(page.locator("div h1")).toContainText("Discover & Book", {timeout: 10 * 1000});
+    await expect(page.locator("div h1")).toContainText("Discover & Book");
 
     await page.locator("#book-now-btn").last().click()
-    await expect(page.getByText("World Tech Summit")).toBeVisible({timeout: 10 * 1000});
+    await expect(page.getByText("World Tech Summit")).toBeVisible();
     
     //Empty Name
     await page.locator("#customerName").fill("")
     await page.locator("#customer-email").fill("sativel@hotmail.com")
     await page.locator("#phone").fill("12345678901")
     await page.locator("#confirm-booking").click()
-    await expect(page.locator("p.text-xs.text-red-600")).toContainText("Name must be at least 2 chars", {timeout: 10 * 1000});
+    await expect(page.locator("p.text-xs.text-red-600")).toContainText("Name must be at least 2 chars");
 
     //Empty Email
     await page.locator("#customerName").fill("Sativel Nathan")
     await page.locator("#customer-email").fill("")
     await page.locator("#phone").fill("12345678901")
     await page.locator("#confirm-booking").click()
-    await expect(page.locator("p.text-xs.text-red-600")).toContainText("Enter a valid email", {timeout: 10 * 1000});
+    await expect(page.locator("p.text-xs.text-red-600")).toContainText("Enter a valid email");
 
     //Empty Phone Number
     await page.locator("#customerName").fill("Sativel Nathan")
     await page.locator("#customer-email").fill("sativel@hotmail.com")
     await page.locator("#phone").fill("")
     await page.locator("#confirm-booking").click()
-    await expect(page.locator("p.text-xs.text-red-600")).toContainText("Enter a valid 10-digit phone", {timeout: 10 * 1000});
+    await expect(page.locator("p.text-xs.text-red-600")).toContainText("Enter a valid 10-digit phone");
     
 });
