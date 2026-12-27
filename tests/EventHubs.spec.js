@@ -12,19 +12,31 @@ const loginPayload = {email: email, password: password} //JSON payload for login
 let loginToken_global = "" //We need this global variable, or else the token will be stuck in the scope of the beforeAll() function only.
 
 
-//Event Details
-const eventName = "World Tech Summit"
-const eventDate = "Saturday, 18 April"
-const eventTime = "05:00 pm"
-const eventVenue = "Hyderabad, Hitech city"
-const eventCity = "Hyderabad"
-const eventAvailableSeats = "500"
-const eventPricePerTicket = 1500
+//Booking Existing Event variables
+const bookingEventName = "World Tech Summit"
+const bookingEventDate = "Saturday, 18 April"
+const bookingEventTime = "05:00 pm"
+const bookingEventVenue = "Hyderabad, Hitech city"
+const bookingEventCity = "Hyderabad"
+const bookingEventAvailableSeats = "500"
+const bookingEventPricePerTicket = 1500
+
+//Create New Event variables
+const createEventTitle = "APAS 4000"
+const createEventDescription = "4000 Souls converged with APAS to form a single entity"
+const createEventCategory = "Sports"
+const createEventCity = "Australia"
+const createEventVenue = "Terminal Fort Knot"
+const createEventDateTime = "2026-12-30T00:30"
+const createEventDate = "30 Dec 2026"
+const createEventPrice = "250"
+const createEventTotalSeats = "100"
+const createEventImageURL = "https://postmode.org/death-stranding-2-trailer-explained/"
+
 
 //TODO:
 //POSITIVE TC - Booking the last ticket in an event
 //NEGATIVE TC - Booking an event that is Sold Out
-//POSITIVE TC - Creating a new event successfully 
 
 https://github.com/SaktiNash23/PlaywrightAutomation-EventHubs.git
 
@@ -49,6 +61,8 @@ test.beforeAll(async ()=>
 
 test("[POSITIVE TC] - EventHubs Booking Flow", async ({page})=>
 {
+    test.setTimeout(10 * 1000)
+
     await page.addInitScript(value => 
     {
         window.localStorage.setItem('eventhub_token', value)//Set the login token in browser's local storage (via Key Value pair)
@@ -61,12 +75,12 @@ test("[POSITIVE TC] - EventHubs Booking Flow", async ({page})=>
     await expect(page.locator("div h1")).toContainText("World Tech Summit", {timeout: 10 * 1000});
 
     //Validate event details
-    await expect(page.locator("div p.text-sm").nth(0)).toContainText(eventDate)//Date
-    await expect(page.locator("div p.text-sm").nth(1)).toContainText(eventTime)//Time
-    await expect(page.locator("div p.text-sm").nth(2)).toContainText(eventVenue)//Venue
-    await expect(page.locator("div p.text-sm").nth(3)).toContainText(eventCity)//City
-    await expect(page.locator("div p.text-sm").nth(4)).toContainText("/ " + eventAvailableSeats + " seats")//Available Seats
-    await expect(page.locator("div p.text-sm").nth(5)).toContainText("$" + eventPricePerTicket.toLocaleString())//Price Per Ticket
+    await expect(page.locator("div p.text-sm").nth(0)).toContainText(bookingEventDate)//Date
+    await expect(page.locator("div p.text-sm").nth(1)).toContainText(bookingEventTime)//Time
+    await expect(page.locator("div p.text-sm").nth(2)).toContainText(bookingEventVenue)//Venue
+    await expect(page.locator("div p.text-sm").nth(3)).toContainText(bookingEventCity)//City
+    await expect(page.locator("div p.text-sm").nth(4)).toContainText("/ " + bookingEventAvailableSeats + " seats")//Available Seats
+    await expect(page.locator("div p.text-sm").nth(5)).toContainText("$" + bookingEventPricePerTicket.toLocaleString())//Price Per Ticket
 
     //Select number of tickets and confirm booking
     let ticketCount = 1
@@ -78,7 +92,7 @@ test("[POSITIVE TC] - EventHubs Booking Flow", async ({page})=>
     console.log("Number of tickets selected: " + ticketCount)
 
     //Calculate total price based on number of tickets selected
-    const totalPrice = ticketCount * eventPricePerTicket
+    const totalPrice = ticketCount * bookingEventPricePerTicket
     const totalPriceString = "$" + totalPrice.toLocaleString()
 
     await page.locator("#customerName").fill("Sativel Nathan")
@@ -95,7 +109,7 @@ test("[POSITIVE TC] - EventHubs Booking Flow", async ({page})=>
 
 });
 
-test.only("[POSITIVE TC] - EventHubs Membership Registration", async ({page})=>
+test("[POSITIVE TC] - EventHubs Membership Registration", async ({page})=>
 {
     test.setTimeout(50 * 1000)
 
@@ -127,8 +141,44 @@ test.only("[POSITIVE TC] - EventHubs Membership Registration", async ({page})=>
 
 });
 
+test("[POSTIVE TC] - Create New Event", async ({page})=>
+{
+    test.setTimeout(10 * 1000)
+
+    await page.addInitScript(value => 
+    {
+        window.localStorage.setItem('eventhub_token', value)//Set the login token in browser's local storage (via Key Value pair)
+
+    }, loginToken_global);
+
+    await page.goto("https://eventhub.rahulshettyacademy.com/")
+
+    await page.locator("#nav-events").click()
+    await page.getByRole("button", {name: "Add New Event"}).click()
+    await page.locator("#event-title-input").fill(createEventTitle)
+    await page.getByPlaceholder("Describe the event…").fill(createEventDescription)
+    await page.getByRole("combobox").selectOption({value: createEventCategory})
+    await page.locator("#city").fill(createEventCity)
+    await page.locator("#venue").fill(createEventVenue)
+    await page.locator("#event-date-\\&-time").fill(createEventDateTime)
+    await page.locator("#price-\\(\\$\\)").fill(createEventPrice)
+    await page.locator("#total-seats").fill(createEventTotalSeats)
+    await page.locator("#image-url-\\(optional\\)").fill(createEventImageURL)
+    await page.getByRole("button", {name: "+ Add Event"}).click()
+
+    await expect(page.locator(".text-sm.font-medium.flex-1.leading-snug")).toContainText("Event created!", {timeout: 10 * 1000});
+    await expect(page.locator("#event-table-row").last().locator("td.px-4").first()).toContainText(createEventTitle)
+    await expect(page.locator("#event-table-row").last().locator("td.px-4").nth(1)).toContainText(createEventCategory)
+    await expect(page.locator("#event-table-row").last().locator("td.px-4").nth(2)).toContainText(createEventCity)
+    await expect(page.locator("#event-table-row").last().locator("td.px-4").nth(3)).toContainText(createEventDate)
+
+});
+
+
 test("[NEGATIVE TC] - EventHubs Login - Invalid Email & Password", async ({page})=>
 {
+    test.setTimeout(10 * 1000)
+    
     await page.goto("https://eventhub.rahulshettyacademy.com/login")
     await expect(page.locator("div h2").last()).toContainText("The #1 QA Practice Hubfor Automation Engineers", {timeout: 10 * 1000});
 
@@ -148,6 +198,8 @@ test("[NEGATIVE TC] - EventHubs Login - Invalid Email & Password", async ({page}
 
 test("[NEGATIVE TC] - EventHubs Booking Flow - Mandatory validation for Email, Name, Phone Number", async ({page})=>
 {
+    test.setTimeout(15 * 1000)
+
     await page.goto("https://eventhub.rahulshettyacademy.com/login")
     await expect(page.locator("div h2").last()).toContainText("The #1 QA Practice Hubfor Automation Engineers", {timeout: 10 * 1000});
     await page.locator("#email").fill("sativel@hotmail.com")
